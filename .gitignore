@@ -1,0 +1,6 @@
+*.bin
+*.bin.*
+__pycache__/
+*.png
+boot*.txt
+venv/
