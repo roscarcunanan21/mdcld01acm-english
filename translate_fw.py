@@ -51,8 +51,9 @@ TRANSLATIONS = {
     '左侧报错': 'L Error', '右侧报错': 'R Error', '双侧报错': 'Both Error',
 }
 
-# SHA-256 of the original Chinese start-up screen bitmap ("long-press either knob to start")
-FRAME_SHA256 = '7325057d40dc2b09b43b04e0a2e59aeff43a5a6a09a488ffb783c79f8e2d5100'
+# SHA-256 of the 1024 data bytes of the original Chinese start-up screen ("long-press either knob to start").
+# Every picture is stored as a 6-byte header (32 01 00 80 00 40: 128 wide, 0x40 = 64 tall) + 1024 data bytes.
+FRAME_SHA256 = '40ae85077f30ae343360cd9f18614863ebff353179a938ea9436edcc970d562d'
 
 DROM_BASE = 0x3F400020
 IROM_BASE = 0x400D0018
@@ -193,6 +194,8 @@ def main(src, dst, allow_missing=False, frame=None):
                 break
         if pos is None:
             raise SystemExit('original start-up screen bitmap not found in this image')
+        hdr = bytes(fw[do + pos - 6:do + pos])
+        assert hdr == bytes.fromhex('320100800040'), 'unexpected picture header: ' + hdr.hex(' ')
         fw[do + pos:do + pos + 1024] = e
         log.append(f'{pos:#07x} start-up screen bitmap replaced')
 
