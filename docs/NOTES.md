@@ -76,3 +76,11 @@ After the Mijia logo the firmware shows a pre-rendered 128×64 bitmap (1024 byte
 128 columns, bit 0 = top pixel of each page). It sits in the DROM segment at a non-aligned address.
 The logo and other pre-drawn screens (e.g. 升级中, "upgrading") are stored the same way.
 The patcher finds the start-up bitmap by its SHA-256.
+
+## Other pictures
+
+All pre-drawn pictures share one format: a 6-byte header `32 01 00 W 00 H` and W×ceil(H/8) data bytes
+(page format). Chinese ones: 无锅具 (63×48), 升级中 (128×64), 已暂停 (46×16), 已开启 (45×16), and in the older
+slot the error captions 请报修 / 温度过高 / 电压不符 under the E-code. `pictures.py` recognises them by the hash of
+the text band and redraws only that band; the header is never touched (an earlier version overwrote the
+height byte of the start-up picture, which made it invisible).

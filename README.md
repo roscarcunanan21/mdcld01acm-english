@@ -20,9 +20,10 @@ front-panel board. It was done on one MDCLD01ACM (miot model `chunmi.ihcooker.do
 | Errors | 电压过低… 请将锅冷却后再用 请检查进风口是否通畅 设备故障… | Low voltage, Cool pan before use, Check air inlet, Fault: call service |
 | Labels / factory menu | 温度 电压 电流 功率 左侧设备 … | Temp, Volt, Curr, Power, Left Unit, … (49 strings in total) |
 
-Not translated: the pre-drawn "upgrading" (升级中) screens and anything else that is stored as a
-picture. Nothing in the networking code was changed, and the
-Wi-Fi settings, the Xiaomi token and the device ID live in other partitions that are never touched. (Home Assistant / Xiaomi Miot use after patching has not been verified yet.)
+Also translated (small pre-drawn pictures): "No pan" (无锅具), "Updating" (升级中), "Paused" (已暂停), "On" (已开启),
+and in the older slot the captions under the error codes: "Service" (请报修), "Too hot" (温度过高), "Bad volt" (电压不符).
+Nothing in the networking code was changed, and the Wi-Fi settings, the Xiaomi token and the device ID live in other
+partitions that are never touched. (Home Assistant / Xiaomi Miot use after patching has not been verified yet.)
 
 ## How it works (short)
 
@@ -43,7 +44,7 @@ Details of the investigation are in [docs/NOTES.md](docs/NOTES.md).
 
 ## Requirements
 
-* Python 3.9+, [esptool](https://github.com/espressif/esptool) v5, Pillow (only for `gen_frame.py`)
+* Python 3.9+, [esptool](https://github.com/espressif/esptool) v5, Pillow (for `gen_frame.py` and `--pictures`)
 * A USB-to-TTL adapter (3.3 V logic) and soldering skills. The module has no USB port.
 * Your **own** firmware dump. This repository contains no Xiaomi firmware.
 
@@ -61,8 +62,8 @@ Details of the investigation are in [docs/NOTES.md](docs/NOTES.md).
 3. Build the English images:
    ```
    python gen_frame.py preview.png start_screen.bin
-   python translate_fw.py miio_fw2.bin miio_fw2_en.bin --frame start_screen.bin
-   python translate_fw.py miio_fw1.bin miio_fw1_en.bin --frame start_screen.bin --allow-missing
+   python translate_fw.py miio_fw2.bin miio_fw2_en.bin --frame start_screen.bin --pictures
+   python translate_fw.py miio_fw1.bin miio_fw1_en.bin --frame start_screen.bin --pictures --allow-missing
    esptool image-info miio_fw2_en.bin      # checksum and hash must say "valid"
    ```
    `--allow-missing` is needed for the older slot, which lacks four error strings.

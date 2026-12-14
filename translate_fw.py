@@ -12,7 +12,7 @@ How it works
     fill that gap are moved to the end of the image.
   * The XOR checksum and the appended SHA-256 are recomputed.
 
-usage: python translate_fw.py IN.bin OUT.bin [--allow-missing] [--frame START_SCREEN.bin]
+usage: python translate_fw.py IN.bin OUT.bin [--allow-missing] [--frame START_SCREEN.bin] [--pictures]
 """
 import hashlib
 import struct
@@ -108,7 +108,7 @@ def build(header, seg_list):
     return out
 
 
-def main(src, dst, allow_missing=False, frame=None):
+def main(src, dst, allow_missing=False, frame=None, pictures=False):
     fw = bytearray(open(src, 'rb').read())
     assert check_image(fw), 'input image checksum/SHA-256 do not verify'
     segs, end = parse(fw)
@@ -199,6 +199,12 @@ def main(src, dst, allow_missing=False, frame=None):
         fw[do + pos:do + pos + 1024] = e
         log.append(f'{pos:#07x} start-up screen bitmap replaced')
 
+    if pictures:
+        import pictures as pic
+        n = pic.patch(fw, do, ds, log)
+        if n == 0:
+            raise SystemExit('no known pictures found in this image')
+
     # rebuild: DROM (extended) | IROM | the segments that followed IROM | the small RAM
     # segments that used to sit between DROM and IROM
     new_drom = bytes(fw[do:do + ds]) + bytes(block)
@@ -231,6 +237,8 @@ if __name__ == '__main__':
     ap.add_argument('dst')
     ap.add_argument('--allow-missing', action='store_true',
                     help='skip strings the image does not contain (older builds lack 4 error strings)')
+    ap.add_argument('--pictures', action='store_true',
+                    help='also replace the small pre-drawn pictures (no pan, paused, updating, ...); needs Pillow')
     ap.add_argument('--frame', help='1024-byte replacement for the start-up screen (see gen_frame.py)')
     a = ap.parse_args()
-    main(a.src, a.dst, a.allow_missing, a.frame)
+    main(a.src, a.dst, a.allow_missing, a.frame, a.pictures)
