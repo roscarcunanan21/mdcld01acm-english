@@ -23,7 +23,7 @@ front-panel board. It was done on one MDCLD01ACM (miot model `chunmi.ihcooker.do
 Also translated (small pre-drawn pictures): "No pan" (无锅具), "Updating" (升级中), "Paused" (已暂停), "On" (已开启),
 and in the older slot the captions under the error codes: "Service" (请报修), "Too hot" (温度过高), "Bad volt" (电压不符).
 Nothing in the networking code was changed, and the Wi-Fi settings, the Xiaomi token and the device ID live in other
-partitions that are never touched. (Home Assistant / Xiaomi Miot use after patching has not been verified yet.)
+partitions that are never touched. Verified after patching on the tested unit: the Xiaomi Home app still controls it, and Home Assistant (Xiaomi Miot integration) still works, including automations that announce cook and end times.
 
 ## How it works (short)
 
