@@ -57,13 +57,16 @@ Details of the investigation are in [docs/NOTES.md](docs/NOTES.md).
    ```
    (Download mode: bridge pad 7 (IO0) to pad 6 (GND), then tap pad 1 (EN) and pad 2 (GND). The pad
    numbering and adapter wiring are in [docs/NOTES.md](docs/NOTES.md).)
-2. Cut the two app partitions out of the dump (offsets from the partition table, 0x160000 bytes each
-   in the tested unit): `miio_fw1` from 0x10000 and `miio_fw2` from 0x170000.
+2. Cut the two app partitions out of the dump (it reads the partition table, nothing else is copied):
+   ```
+   python split_dump.py original.bin parts
+   ```
+   This writes `parts/miio_fw1.bin` and `parts/miio_fw2.bin`.
 3. Build the English images:
    ```
    python gen_frame.py preview.png start_screen.bin
-   python translate_fw.py miio_fw2.bin miio_fw2_en.bin --frame start_screen.bin --pictures
-   python translate_fw.py miio_fw1.bin miio_fw1_en.bin --frame start_screen.bin --pictures --allow-missing
+   python translate_fw.py parts/miio_fw2.bin miio_fw2_en.bin --frame start_screen.bin --pictures
+   python translate_fw.py parts/miio_fw1.bin miio_fw1_en.bin --frame start_screen.bin --pictures --allow-missing
    esptool image-info miio_fw2_en.bin      # checksum and hash must say "valid"
    ```
    `--allow-missing` is needed for the older slot, which lacks four error strings.
